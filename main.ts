@@ -16,8 +16,27 @@ function loadPosts(path: string): string[] {
   return parsed.posts;
 }
 
+const POST_URL = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
+
+function validatePosts(posts: string[]): void {
+  if (posts.length === 0 || posts.length > 4) {
+    throw new Error(`expected 1 to 4 posts, found ${posts.length}`);
+  }
+  const seen = new Set<string>();
+  for (const url of posts) {
+    if (!POST_URL.test(url)) {
+      throw new Error(`not an X post address: ${url}`);
+    }
+    if (seen.has(url)) {
+      throw new Error(`duplicate post: ${url}`);
+    }
+    seen.add(url);
+  }
+}
+
 function main(): void {
   const posts = loadPosts(new URL("./POSTS.json", import.meta.url).pathname);
+  validatePosts(posts);
   console.log(`Boosting @makefunai with ${posts.length} quote posts:`);
   for (const [index, url] of posts.entries()) {
     console.log(`${index + 1}. ${url}`);
